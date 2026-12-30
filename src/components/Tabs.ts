@@ -68,7 +68,7 @@ const tabsRegex = createPropListRegex(["activeTab", "autoFocusContents", "cancel
 /**
  * Tabs component as used in the library and media tabs. See {@link TabsProps}.
  */
-export const Tabs = (findVar(e => typeof e == "function" && tabsRegex.test(e.toString())) ||
-  // webpack
-  Object.values(findModuleByExport(e => e?.toString?.()?.includes(".TabRowTabs") && e?.toString?.()?.includes("activeTab:")) || {})
-    .find((e: any) => e?.type?.toString?.()?.includes("(function()"))) as FC<TabsProps>;
+export const Tabs = (window.webpackChunksteamui
+  ? Object.values(findModuleByExport(e => e?.toString?.()?.includes(".TabRowTabs") && e?.toString?.()?.includes("activeTab:")) || {})
+      .find((e: any) => e?.type?.toString?.()?.includes("(function()"))
+  : findVar(e => typeof e == "function" && tabsRegex.test(e.toString()))) as FC<TabsProps>;

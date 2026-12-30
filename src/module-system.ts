@@ -18,6 +18,7 @@ type ExportFilterFn = (moduleExport: any, exportName?: any) => boolean;
 type VarFilterFn = (variable: any, varName?: any) => boolean;
 type FindFn = (module: any) => any;
 
+// Resolves the scope of a function, or for an array of functions the array of their scopes
 type ResolveModuleScopeFn = (objectFromScope: any, moduleForDebug?: string) => Promise<Module>;
 let resolveModuleScope: ResolveModuleScopeFn;
 
@@ -129,7 +130,7 @@ async function processModule(path: string) {
   }
 }
 
-function initWebpackModules() {
+async function initWebpackModules() {
   // Webpack 5
   // Generate a fake module ID
   const id = Symbol("@decky/ui");
@@ -148,26 +149,34 @@ function initWebpackModules() {
     'Initializing all modules. Errors here likely do not matter, as they are usually just failing module side effects.',
   );
 
+  // The getter of an export is made in the scope of its module
+  const getters = new Map<ModuleID, () => Export>();
+
   // Loop over every module ID
   for (let id of Object.keys(webpackRequire.m)) {
     try {
       const module = webpackRequire(id);
       if (module) {
         modules.set(id, module);
-        // What a webpack module exports is a variable of the chunk's scope in a Vite build
-        moduleScopes.set(id, module);
+        const getter = Object.values(Object.getOwnPropertyDescriptors(module)).find((d) => d.get)?.get;
+        if (getter) getters.set(id, getter);
       }
     } catch (e) {
       logger.debug('Ignoring require error for module', id, e);
     }
   }
+
+  // There are more than a thousand scopes, so all are resolved in one call
+  const scopes = await resolveModuleScope([...getters.values()], 'webpack modules');
+  if (!scopes) logger.warn('Failed to resolve the module scopes, using the exports only');
+  [...getters.keys()].forEach((id, i) => moduleScopes.set(id, scopes?.[i] ?? modules.get(id)));
 }
 
 export async function initModules(resolveModuleScopeFn: ResolveModuleScopeFn) {
   resolveModuleScope = resolveModuleScopeFn;
   const startTime = performance.now();
   logger.group('Module System Init');
-  if (window.webpackChunksteamui) initWebpackModules();
+  if (window.webpackChunksteamui) await initWebpackModules();
   // Vite
   for (let node of document.querySelectorAll("script[type=module]") as NodeListOf<HTMLScriptElement>) {
     const path = node.src;
