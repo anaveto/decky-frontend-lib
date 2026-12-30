@@ -57,6 +57,8 @@ for (let version of versions) {
 }
 
 let importerStr = `// GENERATED FILE DO NOT EDIT
+import { findWebpackClasses } from '../webpack-classes';
+
 declare global {
   interface Window {
     CLSTAMP: string;
@@ -74,7 +76,7 @@ const ver = parseInt(window.CLSTAMP);
 // @ts-expect-error
 const targetVer = Object.keys(mappings).map(k => parseInt(k)).findLast(v => v <= ver);
 // @ts-expect-error
-const data = mappings[targetVer.toString()];
+const data = window.webpackChunksteamui ? findWebpackClasses() : mappings[targetVer.toString()];
 `;
 
 for (let classModName in classesStub) {

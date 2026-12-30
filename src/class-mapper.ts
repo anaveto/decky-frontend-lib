@@ -1,10 +1,13 @@
-import { Module, ModuleID, createVarMapping } from './module-system';
+import { Module, ModuleID, createModuleMapping, createVarMapping } from './module-system';
 
 export interface ClassModule {
   [name: string]: string;
 }
 
-export const classModuleMap: Map<ModuleID, ClassModule> = createVarMapping((m: Module) => {
+// Each class module is a module of its own on webpack, a variable of a chunk on Vite
+const createClassMapping = window.webpackChunksteamui ? createModuleMapping : createVarMapping;
+
+export const classModuleMap: Map<ModuleID, ClassModule> = createClassMapping((m: Module) => {
   if (m && m != null && typeof m == 'object' && !(m instanceof Array) && !m?.__esModule) {
     const keys = Object.keys(m);
     // special case some libraries

@@ -129,10 +129,45 @@ async function processModule(path: string) {
   }
 }
 
+function initWebpackModules() {
+  // Webpack 5
+  // Generate a fake module ID
+  const id = Symbol("@decky/ui");
+  let webpackRequire!: ((id: any) => Module) & { m: object };
+  // Insert our module in a new chunk.
+  // The module will then be called with webpack's internal require function as its first argument
+  window.webpackChunksteamui.push([
+    [id],
+    {},
+    (r: any) => {
+      webpackRequire = r;
+    },
+  ]);
+
+  logger.log(
+    'Initializing all modules. Errors here likely do not matter, as they are usually just failing module side effects.',
+  );
+
+  // Loop over every module ID
+  for (let id of Object.keys(webpackRequire.m)) {
+    try {
+      const module = webpackRequire(id);
+      if (module) {
+        modules.set(id, module);
+        // What a webpack module exports is a variable of the chunk's scope in a Vite build
+        moduleScopes.set(id, module);
+      }
+    } catch (e) {
+      logger.debug('Ignoring require error for module', id, e);
+    }
+  }
+}
+
 export async function initModules(resolveModuleScopeFn: ResolveModuleScopeFn) {
   resolveModuleScope = resolveModuleScopeFn;
   const startTime = performance.now();
   logger.group('Module System Init');
+  if (window.webpackChunksteamui) initWebpackModules();
   // Vite
   for (let node of document.querySelectorAll("script[type=module]") as NodeListOf<HTMLScriptElement>) {
     const path = node.src;

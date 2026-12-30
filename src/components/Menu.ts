@@ -146,7 +146,9 @@ const MenuGroupModule = findModuleByExport(
   (e) =>
     e?.prototype?.Focus &&
     e?.prototype?.OnOKButton &&
-    (e?.prototype?.render?.toString().includes?.("this.props.tone==`emphasis`")),
+    // esmodule || webpack
+    (e?.prototype?.render?.toString().includes?.("this.props.tone==`emphasis`") ||
+      e?.prototype?.render?.toString().includes?.('this.props.tone=="emphasis"')),
 );
 export const MenuGroup: FC<MenuGroupProps> =
   MenuGroupModule &&

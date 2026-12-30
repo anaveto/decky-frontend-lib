@@ -11,5 +11,6 @@ export interface ToggleFieldProps extends ItemProps {
 }
 
 export const ToggleField = Object.values(CommonUIModule).find((mod: any) =>
-  mod?.render?.toString?.()?.includes("ToggleField`,")
+  // esmodule || webpack
+  mod?.render?.toString?.()?.includes("ToggleField`,") || mod?.render?.toString?.()?.includes('ToggleField",')
 ) as FC<ToggleFieldProps>;

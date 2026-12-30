@@ -54,13 +54,16 @@ export interface DialogButtonProps extends DialogCommonProps, FooterLegendProps 
 
 const CommonDialogDivs = Object.values(CommonUIModule).filter(
   (m: any) => typeof m === 'object' && 
-  (
+  // esmodule
+  ((
     m?.render?.toString().includes('`div`,{') &&
     m?.render?.toString().includes('role:') &&
     m?.render?.toString().includes('ref:') &&
     !m?.render?.toString().includes('PlayNavSound') &&
     !m?.render?.toString().includes('useContext')
-  )
+  ) ||
+  // webpack
+  m?.render?.toString().includes('jsx)("div",{...'))
 );
 const MappedDialogDivs = new Map(
   Object.values(CommonDialogDivs).map((m: any) => {
@@ -78,7 +81,9 @@ const MappedDialogDivs = new Map(
 // New
 export const DialogHeader = (Object.values(CommonUIModule).find((component: Module) => {
   const str = component?.render?.toString?.();
-  return (str?.includes("role:`heading`")) && (str.includes("(`DialogHeader`,"));
+  // esmodule || webpack
+  return (str?.includes("role:`heading`") && str.includes("(`DialogHeader`,")) ||
+    (str?.includes('role:"heading"') && str.includes(')("DialogHeader",'));
 })) as FC<DialogCommonProps>;
 
 export const DialogSubHeader = MappedDialogDivs.get('DialogSubHeader') as FC<DialogCommonProps>;
@@ -90,11 +95,15 @@ export const DialogControlsSection = MappedDialogDivs.get('DialogControlsSection
 export const DialogControlsSectionHeader = MappedDialogDivs.get('DialogControlsSectionHeader') as FC<DialogCommonProps>;
 
 export const DialogButtonPrimary = Object.values(CommonUIModule).find(
-  (mod: any) => mod?.render?.toString?.()?.includes('`DialogButton`,`_DialogLayout`,`Primary`'),
+  // esmodule || webpack
+  (mod: any) => mod?.render?.toString?.()?.includes('`DialogButton`,`_DialogLayout`,`Primary`') ||
+    mod?.render?.toString?.()?.includes('"DialogButton","_DialogLayout","Primary"'),
 ) as FC<DialogButtonProps>;
 
 export const DialogButtonSecondary = Object.values(CommonUIModule).find(
-  (mod: any) => mod?.render?.toString?.()?.includes('`DialogButton`,`_DialogLayout`,`Secondary`')
+  // esmodule || webpack
+  (mod: any) => mod?.render?.toString?.()?.includes('`DialogButton`,`_DialogLayout`,`Secondary`') ||
+    mod?.render?.toString?.()?.includes('"DialogButton","_DialogLayout","Secondary"')
 ) as FC<DialogButtonProps>;
 
 // This is the "main" button. The Primary can act as a submit button,

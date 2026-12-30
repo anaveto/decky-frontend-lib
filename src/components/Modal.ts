@@ -154,10 +154,12 @@ interface SimpleModalProps {
 
 // TODO should refactor this
 const [ModalModule, _ModalPosition] = findModuleDetailsByExport(
-  (e: Export) =>
-    typeof e == 'function' &&
-    e?.toString?.()?.includes('.ShowPortalModal()') &&
-    e?.toString?.()?.includes('.OnElementReadyCallbacks.Register('),
+  window.webpackChunksteamui
+    ? (e: Export) => e?.toString?.().includes('.ModalPosition')
+    : (e: Export) =>
+        typeof e == 'function' &&
+        e?.toString?.()?.includes('.ShowPortalModal()') &&
+        e?.toString?.()?.includes('.OnElementReadyCallbacks.Register('),
   5,
 );
 

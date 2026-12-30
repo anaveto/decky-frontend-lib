@@ -29,5 +29,6 @@ export interface SliderFieldProps extends ItemProps {
 }
 
 export const SliderField = Object.values(CommonUIModule).find((mod: any) =>
-  mod?.toString?.()?.includes("SliderField`,")
+  // esmodule || webpack
+  mod?.toString?.()?.includes("SliderField`,") || mod?.toString?.()?.includes('SliderField",')
 ) as FC<SliderFieldProps>;
